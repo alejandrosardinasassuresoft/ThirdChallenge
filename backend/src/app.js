@@ -14,6 +14,13 @@ app.use((req, res, next) => {
   next();
 });
 
+app.disable('x-powered-by');
+
+app.use((req, res, next) => {
+  res.removeHeader('X-Frame-Options');
+  next();
+});
+
 app.use('/api/candidates', candidatesRouter);
 app.use('/api/candidates', statusRouter);
 app.use('/api/candidates', cvRouter);

@@ -1,5 +1,6 @@
 const { Router } = require('express');
 const path = require('path');
+const fs = require('fs');
 const upload = require('../middleware/upload');
 const cvService = require('../services/cvService');
 
@@ -30,7 +31,16 @@ router.get('/:id/cv', (req, res) => {
   if (result.noCv) {
     return res.status(404).json({ error: 'No CV uploaded for this candidate' });
   }
-  res.sendFile(result.filePath);
+
+  res.set({
+    'Content-Type': 'application/pdf',
+    'Content-Disposition': 'inline',
+    'Cache-Control': 'no-store, no-cache, must-revalidate, private',
+    Pragma: 'no-cache',
+    Expires: '0',
+  });
+
+  return res.sendFile(result.filePath);
 });
 
 module.exports = router;

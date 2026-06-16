@@ -1,0 +1,273 @@
+openapi: "3.0.3"
+info:
+  title: Recruitment API
+  description: REST API for candidate profile management, status updates, and CV upload/serving.
+  version: "1.0.0"
+servers:
+  - url: http://localhost:3000
+    description: Local development server
+
+paths:
+  /api/candidates:
+    post:
+      summary: Create a new candidate profile
+      tags:
+        - Candidates
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCandidateRequest"
+      responses:
+        "201":
+          description: Candidate created successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Candidate"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+    get:
+      summary: List all candidates
+      tags:
+        - Candidates
+      responses:
+        "200":
+          description: Array of candidates
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Candidate"
+
+  /api/candidates/{id}:
+    get:
+      summary: Get a single candidate by ID
+      tags:
+        - Candidates
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Candidate found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Candidate"
+        "404":
+          description: Candidate not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/candidates/{id}/status:
+    patch:
+      summary: Update candidate status
+      tags:
+        - Status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - status
+              properties:
+                status:
+                  type: string
+                  enum: [Accepted, Rejected, In review]
+      responses:
+        "200":
+          description: Status updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Candidate"
+        "400":
+          description: Invalid status value
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Candidate not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/candidates/{id}/cv:
+    post:
+      summary: Upload PDF CV for a candidate
+      tags:
+        - CV
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - cv
+              properties:
+                cv:
+                  type: string
+                  format: binary
+                  description: PDF file (max 5MB)
+      responses:
+        "200":
+          description: CV uploaded successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Candidate"
+        "400":
+          description: Invalid file (not PDF or too large)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Candidate not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+    get:
+      summary: Serve a candidate's CV file
+      tags:
+        - CV
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: CV file content
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        "404":
+          description: Candidate or CV not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+components:
+  schemas:
+    Candidate:
+      type: object
+      required:
+        - id
+        - name
+        - email
+        - phone
+        - age
+        - country
+        - city
+        - english_level
+        - status
+        - pdf_reference
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Auto-generated UUID
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+        age:
+          type: string
+        country:
+          type: string
+        city:
+          type: string
+        english_level:
+          type: integer
+          description: 0=A1, 1=A2, 2=B1, 3=B2, 4=C1, 5=C2
+        status:
+          type: string
+          enum: [Accepted, Rejected, In review]
+        pdf_reference:
+          type: string
+          description: Stored CV filename (empty if no CV uploaded)
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    CreateCandidateRequest:
+      type: object
+      required:
+        - name
+        - email
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+        age:
+          type: string
+        country:
+          type: string
+        city:
+          type: string
+        english_level:
+          type: integer
+          default: 0
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        errors:
+          type: array
+          items:
+            type: string

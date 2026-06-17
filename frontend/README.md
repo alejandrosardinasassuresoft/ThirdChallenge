@@ -1,16 +1,93 @@
-# React + Vite
+# Recruitment App — Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React SPA for the recruitment web application. Candidates can submit applications and admins can manage candidate records.
 
-Currently, two official plugins are available:
+## Tech Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Framework:** React 19 + Vite
+- **UI Library:** PrimeReact 10
+- **Forms:** react-hook-form
+- **HTTP Client:** axios
+- **Routing:** react-router-dom v7
+- **Testing:** Vitest + @testing-library/react
 
-## React Compiler
+## Getting Started
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+npm install
+npm run dev
+```
 
-## Expanding the ESLint configuration
+App opens at `http://localhost:5173`.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+The Vite dev server proxies `/api` requests to `http://localhost:3000` (the backend). No CORS issues during development.
+
+## Routes
+
+| Path | Page | Description |
+|------|------|-------------|
+| `/` | Application Form | Candidates fill in their profile and upload CV |
+| `/admin` | Admin Panel | View candidates table, change status, view CV |
+
+## Project Structure
+
+```
+frontend/
+├── src/
+│   ├── App.jsx                     # Router + navigation menu
+│   ├── App.css                     # Layout, responsive, level colors
+│   ├── main.jsx                    # Entry point
+│   ├── components/
+│   │   ├── CandidateForm.jsx       # React Hook Form with validation
+│   │   ├── AdminTable.jsx          # PrimeReact DataTable
+│   │   ├── StatusButtons.jsx       # Accepted/Rejected/In review buttons
+│   │   └── CvModal.jsx             # PDF viewer dialog
+│   ├── services/
+│   │   └── api.js                  # Axios client
+│   └── test/
+│       └── setup.js                # Testing library setup
+├── tests/                          # Vitest test files
+└── vite.config.js                  # Vite config + proxy + Vitest
+```
+
+## Features
+
+### Candidate Form
+- All profile fields (name, email, phone, age, country, city)
+- English level dropdown (A1–C2)
+- PDF CV file upload (validates type and size)
+- Client-side validation with react-hook-form
+- Toast alerts for API responses
+
+### Admin Table
+- PrimeReact DataTable with all candidates
+- English level color highlighting:
+  - B2+ (≥3): Green
+  - B1 (=2): Yellow
+  - Lower (<2): Red
+- Status action buttons (Accepted / Rejected / In review)
+- CV viewer in modal dialog
+- Toast alerts for all operations
+
+## Running Tests
+
+```bash
+npm test
+npm run test:watch   # Watch mode
+```
+
+15 tests across 3 suites (API service, CandidateForm, AdminTable).
+
+## Environment Variables
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `VITE_API_URL` | (empty — uses same origin via Vite proxy) | Backend API base URL in production |
+
+## Build for Production
+
+```bash
+npm run build
+```
+
+Output in `dist/`. Serve with any static file server, ensuring `/api` requests are proxied to the backend.
